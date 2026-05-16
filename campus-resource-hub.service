@@ -1,0 +1,13 @@
+[Unit]
+Description=Campus Resource Hub Flask Application
+After=network.target mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/campus-resource-hub
+Environment="PATH=/var/www/campus-resource-hub/venv/bin"
+ExecStart=/var/www/campus-resource-hub/venv/bin/gunicorn --workers 3 --bind unix:campus-resource-hub.sock -m 007 wsgi:app
+
+[Install]
+WantedBy=multi-user.target

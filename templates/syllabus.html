@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+
+{% block title %}Syllabus - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Course Syllabus</h1>
+        <p>View complete syllabus for all subjects</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <form method="GET" action="{{ url_for('syllabus') }}" class="filter-form">
+            <div class="filter-group">
+                <select name="semester" id="semester-filter" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    {% for sem in semesters %}
+                    <option value="{{ sem.semester }}" {% if selected_semester == sem.semester %}selected{% endif %}>
+                        Semester {{ sem.semester }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="subject" id="subject-filter" onchange="this.form.submit()">
+                    <option value="">All Subjects</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}" {% if selected_subject == subject.id %}selected{% endif %}>
+                        {{ subject.subject_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Syllabus List -->
+    <div class="syllabus-list">
+        {% if syllabus_list %}
+            {% for item in syllabus_list %}
+            <div class="syllabus-item">
+                <div class="syllabus-header">
+                    <div class="syllabus-info">
+                        <h3>{{ item.subject_name }}</h3>
+                        <span class="semester-badge">Semester {{ item.semester }}</span>
+                    </div>
+                    {% if item.pdf_path %}
+                    <a href="{{ url_for('static', filename='uploads/' + item.pdf_path.split('/')[-1]) }}" class="btn btn-secondary" download>
+                        <i class="fas fa-download"></i> Download PDF
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="syllabus-content">
+                    <h4>Syllabus Details:</h4>
+                    <pre>{{ item.syllabus_text }}</pre>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-book-open"></i>
+                <h3>No syllabus found</h3>
+                <p>Try adjusting your filters</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+
+{% block title %}Notes - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Subject Notes</h1>
+        <p>Access and download subject-wise study materials</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <form method="GET" action="{{ url_for('notes') }}" class="filter-form">
+            <div class="filter-group">
+                <select name="semester" id="semester-filter" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    {% for sem in semesters %}
+                    <option value="{{ sem.semester }}" {% if selected_semester == sem.semester %}selected{% endif %}>
+                        Semester {{ sem.semester }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="subject" id="subject-filter" onchange="this.form.submit()">
+                    <option value="">All Subjects</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}" {% if selected_subject == subject.id %}selected{% endif %}>
+                        {{ subject.subject_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="text" name="search" placeholder="Search notes..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Notes Grid -->
+    <div class="notes-list">
+        {% if notes %}
+            {% for note in notes %}
+            <div class="note-item">
+                <div class="note-item-icon">
+                    <i class="fas fa-file-{% if note.file_type == 'pdf' %}pdf{% elif note.file_type in ['ppt', 'pptx'] %}powerpoint{% elif note.file_type in ['doc', 'docx'] %}word{% else %}alt{% endif %}"></i>
+                </div>
+                <div class="note-item-content">
+                    <h3>{{ note.title }}</h3>
+                    <p class="note-subject">{{ note.subject_name }} - Sem {{ note.semester }}</p>
+                    {% if note.description %}
+                    <p class="note-description">{{ note.description }}</p>
+                    {% endif %}
+                    <div class="note-item-meta">
+                        <span><i class="fas fa-layer-group"></i> Unit {{ note.unit_number if note.unit_number else 'N/A' }}</span>
+                        <span><i class="fas fa-download"></i> {{ note.download_count }} downloads</span>
+                        <span><i class="fas fa-calendar"></i> {{ note.upload_date.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('download_note', note_id=note.id) }}" class="btn btn-primary btn-download">
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <h3>No notes found</h3>
+                <p>Try adjusting your filters or search terms</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

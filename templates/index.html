@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}Home - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <h1>Welcome to Campus Resource Hub</h1>
+        <p>Your one-stop destination for college resources, notes, syllabus, and notices</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('notes') }}" class="btn btn-primary">Browse Notes</a>
+            <a href="{{ url_for('syllabus') }}" class="btn btn-secondary">View Syllabus</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Quick Links -->
+    <div class="quick-links">
+        <a href="{{ url_for('notes') }}" class="quick-link-card">
+            <i class="fas fa-book"></i>
+            <h3>Notes</h3>
+            <p>Access subject-wise notes and study materials</p>
+        </a>
+        <a href="{{ url_for('syllabus') }}" class="quick-link-card">
+            <i class="fas fa-list"></i>
+            <h3>Syllabus</h3>
+            <p>View complete syllabus for all subjects</p>
+        </a>
+        <a href="{{ url_for('notices') }}" class="quick-link-card">
+            <i class="fas fa-bullhorn"></i>
+            <h3>Notices</h3>
+            <p>Stay updated with latest announcements</p>
+        </a>
+    </div>
+
+    <!-- Latest Notices -->
+    <section class="section">
+        <div class="section-header">
+            <h2>Latest Notices</h2>
+            <a href="{{ url_for('notices') }}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="notices-grid">
+            {% for notice in notices %}
+            <div class="notice-card priority-{{ notice.priority }}">
+                <div class="notice-header">
+                    <span class="priority-badge">{{ notice.priority|title }}</span>
+                    <span class="notice-date">{{ notice.notice_date }}</span>
+                </div>
+                <h3>{{ notice.title }}</h3>
+                <p>{{ notice.description[:100] }}...</p>
+                <a href="{{ url_for('notices') }}" class="read-more">Read More</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Recent Notes -->
+    <section class="section">
+        <div class="section-header">
+            <h2>Recently Uploaded Notes</h2>
+            <a href="{{ url_for('notes') }}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="notes-grid">
+            {% for note in notes %}
+            <div class="note-card">
+                <div class="note-icon">
+                    <i class="fas fa-file-pdf"></i>
+                </div>
+                <div class="note-info">
+                    <h3>{{ note.title }}</h3>
+                    <p>{{ note.subject_name }} - Sem {{ note.semester }}</p>
+                    <div class="note-meta">
+                        <span><i class="fas fa-download"></i> {{ note.download_count }}</span>
+                        <span><i class="fas fa-calendar"></i> {{ note.upload_date.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('download_note', note_id=note.id) }}" class="btn-download">
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

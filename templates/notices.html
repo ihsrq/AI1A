@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}Notices - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Notice Board</h1>
+        <p>Stay updated with latest announcements and important information</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <form method="GET" action="{{ url_for('notices') }}" class="filter-form">
+            <div class="filter-group">
+                <select name="priority" onchange="this.form.submit()">
+                    <option value="">All Priorities</option>
+                    <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>High Priority</option>
+                    <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>Medium Priority</option>
+                    <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>Low Priority</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Notices List -->
+    <div class="notices-list">
+        {% if notices %}
+            {% for notice in notices %}
+            <div class="notice-item priority-{{ notice.priority }}">
+                <div class="notice-item-header">
+                    <div class="notice-item-info">
+                        <span class="priority-badge">{{ notice.priority|title }}</span>
+                        <h3>{{ notice.title }}</h3>
+                    </div>
+                    <div class="notice-item-dates">
+                        <span><i class="fas fa-calendar-alt"></i> {{ notice.notice_date }}</span>
+                        {% if notice.expiry_date %}
+                        <span><i class="fas fa-clock"></i> Expires: {{ notice.expiry_date }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="notice-item-content">
+                    <p>{{ notice.description }}</p>
+                </div>
+                <div class="notice-item-footer">
+                    <span class="posted-date"><i class="fas fa-clock"></i> Posted: {{ notice.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-bullhorn"></i>
+                <h3>No notices found</h3>
+                <p>Check back later for new announcements</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
